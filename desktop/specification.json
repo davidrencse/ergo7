@@ -1,0 +1,38 @@
+{
+  "schema": "reid.desktop.specification/1",
+  "product": "Reid",
+  "surface": "single-window desktop analyst workbench",
+  "scope": "A functional UI over the existing experimental engine, not new OS qualification",
+  "user_confirmed": { "appearance": "dark analyst workspace", "application": "Electron or equivalent desktop UI" },
+  "architecture": {
+    "renderer": "Local HTML/CSS/JavaScript; no Node, direct filesystem, process access or external content",
+    "preload": "Specific contextBridge operations; no generic IPC forwarding",
+    "main": "Native file dialogs, file capabilities, job lifecycle, private case directories and export",
+    "engine": "Bundled Rust executable with fixed argument arrays and explicit developer-mode admission",
+    "transport": "Validated local IPC and bounded engine stdout/stderr",
+    "persistence": "Private local case directories and bounded case catalog; no cloud service",
+    "archetype": "Single-window conventional utility shell",
+    "packaging": "Windows unpacked application and portable executable; other hosts require native qualification"
+  },
+  "design": {
+    "mode": "operate",
+    "layout": "Persistent case/navigation rail, evidence setup, central result table and right-hand provenance inspector",
+    "palette": { "canvas": "#101417", "surface": "#171d21", "raised": "#20282d", "text": "#e9eeee", "muted": "#a7b4bb", "accent": "#99dfb3", "warning": "#efbc75" },
+    "type": "Locally packaged Manrope for UI; monospace only for addresses, digests and raw records",
+    "principles": ["Real results over decorative metrics", "Coverage is visible beside observations", "One primary action per state", "No invented progress percentage", "Keyboard-accessible controls and bounded table rendering"],
+    "alternatives_considered": ["Capture-led workspace", "Process explorer", "Evidence notebook", "Query console", "Rule triage board", "Timeline review", "Guided analysis wizard"],
+    "selected": "Capture-led workspace with guided setup and a persistent provenance inspector",
+    "new_markdown": false,
+    "decision_basis": "Existing documented engine contracts and the user's confirmed dark workspace preference"
+  },
+  "features": [
+    { "id": "DESK-01", "purpose": "Admit evidence through native dialogs", "contract": "Only main-issued opaque file capabilities may be used for image, symbols, profile or saved inventory inputs. Capabilities bind device/file identity, size and modification/change times; recheck before execution and before publication. These checks are not a protected snapshot or a cross-process retained-handle guarantee", "acceptance": ["Unknown or mismatched capabilities reject", "Files are regular and metadata is bounded", "Replacement of a selected path rejects before reconstruction", "Canceling a dialog preserves the prior selection"] },
+    { "id": "DESK-02", "purpose": "Execute a real analysis job", "contract": "One active job, bounded child output, validated limits, explicit developer consent, source verification and findings reproduction. Cancellation is accepted only before the case-finalization commit boundary", "acceptance": ["Fresh demo yields three processes, two modules and one overlap", "Concurrent job admission rejects", "Accepted cancellation stops the child and cannot publish a completed case", "Cancellation is unavailable once verified case finalization begins", "Partial coverage is preserved"] },
+    { "id": "DESK-03", "purpose": "Explore results", "contract": "Searchable paginated processes/modules/findings, capture ranges, coverage and field/PTE provenance", "acceptance": ["No more than 100 table rows per page", "Unknown values are explicit", "Untrusted values render as text", "Unsupported endpoints are labeled unavailable"] },
+    { "id": "DESK-04", "purpose": "Reopen and export results", "contract": "Only verified engine inventories are imported; exports use explicit save destinations and refuse overwrites", "acceptance": ["Checksum-invalid imports reject", "Exported inventories verify through the Rust CLI", "A generated standalone HTML report escapes all input content", "History survives restart without automatically reading source images"] },
+    { "id": "DESK-05", "purpose": "Package a runnable desktop application", "contract": "Bundle engine, generated demo inputs, renderer assets and fonts; no Python, Rust or development server required by the packaged runtime", "acceptance": ["Packaged application launches", "Packaged demo performs the real engine pipeline", "No runtime downloads or auto-updates"] },
+    { "id": "DESK-06", "purpose": "Contain renderer privileges", "contract": "Sandboxed isolated renderer, app origin, strict CSP, deny permissions/navigation/network and validate every IPC sender", "acceptance": ["Renderer cannot access require/process", "Remote requests and new windows reject", "Arbitrary IPC/file paths cannot invoke the engine", "Cancellation and output caps have regression tests"] }
+  ],
+  "verification": ["Node service behavior and adversarial tests", "Electron Playwright end-to-end tests", "Rust local verification gate", "Packaged executable smoke test", "Batched desktop and compact screenshots"],
+  "limitations": ["Rust analysis worker is not a qualified sandbox", "Real OS support remains unqualified", "Endpoint extraction and automatic symbol/root discovery are absent", "Desktop history is not the proposed transactional forensic case store", "Unsigned Windows packages are development artifacts"]
+}

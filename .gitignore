@@ -9,3 +9,9 @@
 /local-symbols/
 __pycache__/
 *.py[cod]
+/node_modules/
+/desktop/resources/
+/desktop/renderer/fonts/
+/dist/
+/test-results/
+/playwright-report/
