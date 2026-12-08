@@ -15,6 +15,7 @@
 | Persistence/recovery | Immutable bounded exports, checksums, source-byte checks and rule reproduction | Transactional case store, durable checkpoints/resume, migrations, backup/restore exercises |
 | Security | Read-only handles, checked reads, no intentional runtime downloads, default refusal of unisolated analysis | Enforced network denial, qualified restricted worker, protected source/snapshot path, OS resource enforcement and security regression qualification |
 | Quality/release | Local formatter/build/Clippy/dependency/test runner with source hashes and logs | Host/target matrix, sustained fuzzing, measured performance budgets, supply-chain/license review, release signing and operations rehearsal |
+| Desktop UI | Electron workbench over the current engine: native selection, training pipeline, result/provenance views, local case history and JSON/HTML export | Qualified host packages, real-image target support and production forensic worker isolation |
 
 ## Increment records
 
@@ -24,6 +25,8 @@
 - [Structural findings and reproduction](m4-structural-findings.md)
 
 These labels track incremental work, not completed design milestones. For example, adding the format portion of M2 did not complete all M2 hardening, and narrow module/rule code does not complete M3 or all F07/F09 requirements.
+
+The desktop extension is specified in [desktop/specification.json](../../desktop/specification.json). Its renderer sandbox and network denial protect the UI surface; they do not qualify the separate Rust analysis worker. Local saved-case JSON is not the proposed durable transactional case store.
 
 ## Next priorities
 

@@ -31,7 +31,9 @@ Recommended assumptions:
 | Network | No network available to analysis or its children | Symbols must be prepared and transferred before analysis |
 | Evidence | Immutable local snapshot or operator-controlled copy, SHA-256 identity | Avoids whole-image duplication by default; strict assurance needs a protected source |
 
-Non-goals for v1: acquisition drivers, DMA, live response, modifying guest memory, exploit execution, credential extraction as a product feature, recovering encryption keys, decrypting confidential VM RAM without keys, remote multi-tenancy, GUI, filesystem mounting, universal malware classification, disassembling every executable page, complete packet reconstruction, and automatic conclusions about intent or legal admissibility.
+Non-goals for the original v1 engine baseline: acquisition drivers, DMA, live response, modifying guest memory, exploit execution, credential extraction as a product feature, recovering encryption keys, decrypting confidential VM RAM without keys, remote multi-tenancy, filesystem mounting, universal malware classification, disassembling every executable page, complete packet reconstruction, and automatic conclusions about intent or legal admissibility.
+
+The owner subsequently requested a desktop application. That scope extension is recorded in [the desktop contract](../../desktop/specification.json): a local Electron workbench invokes the existing CLI through a narrow privileged coordinator. The original production engine requirements remain unchanged. UI renderer sandboxing must never be represented as implementation of the planned forensic worker sandbox.
 
 Optional: swap/pagefile resolution, rule scanning, native symbol converters, Python API, multi-image comparison. Future: ARM64 targets, hypervisor containers/nested walks, compressed stores, hibernation, kernel integrity comparisons against matching binaries. None is silently required by a format that v1 does not advertise.
 

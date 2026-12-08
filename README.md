@@ -2,7 +2,7 @@
 
 **Evidence-aware memory forensics, built around checked translation and reproducible results.**
 
-Reid is an offline, read-only memory-forensics engine under development. The experimental implementation can inspect raw/LiME images, reconstruct Linux-shaped process and kernel-module metadata, and produce reproducible structural findings over those inventories.
+Reid is a local memory-forensics workbench and Rust engine under development. Its Electron desktop application selects evidence, runs the analysis pipeline, explores process/module observations and provenance, reproduces structural findings, and exports verified inventories and HTML reports. The current engine reconstructs Linux-shaped development fixtures and supplied layouts from raw/LiME images.
 
 The repository is hosted as [`davidrencse/ergo7`](https://github.com/davidrencse/ergo7); the product is named **Reid** and the executable is `reid`. The engine analyzes existing evidence without acquisition drivers or a hosted service.
 
@@ -24,8 +24,40 @@ The repository is hosted as [`davidrencse/ergo7`](https://github.com/davidrencse
 | Results | Immutable JSON envelopes, source-byte checks and findings replay | Transactional cases, durable recovery and schema migrations |
 | Cross-OS support | No qualified real OS builds | Exact Linux, Windows and macOS support tuples |
 | Execution security | Explicit developer mode; checked inputs and bounded work | Protected sources, restricted worker, enforced network/resource limits |
+| Desktop workspace | Dark Electron UI, native input dialogs, searchable tables, provenance inspector, saved cases and exports | Qualified native host packages and broader engine capabilities |
 
-Acquisition, live response, credential extraction, a graphical interface, and universal malware classification are outside the initial product scope. Missing pages and unsupported methods must remain distinguishable from absent artifacts.
+Acquisition, live response, credential extraction and universal malware classification remain outside the initial product scope. Missing pages and unsupported methods must remain distinguishable from absent artifacts. The desktop workbench is an owner-authorized extension to the original CLI-first design; it does not qualify additional OS targets.
+
+## Desktop application
+
+![Reid desktop workspace showing process observations and field provenance](docs/assets/workbench.png)
+
+The Windows application bundles the Rust executable, fonts and a generated training capture. Its packaged runtime needs no separate Rust, Python, Node installation or local server. Packages are unsigned development artifacts; Windows/macOS memory extraction and network endpoints remain unimplemented.
+
+For development, install Node.js 22.23+ alongside Rust 1.95.0 and Python 3.10+, then run:
+
+```text
+npm ci
+cargo fetch --locked
+npm start
+```
+
+In **Evidence workspace**, allow unisolated development analysis and choose **Run training capture** to execute the real pipeline. To analyze a selected image, choose its memory file, matching Linux ISF symbols and explicit profile, then select the requested features and start analysis. The profile/root/layout requirements are the same as the CLI; the UI does not infer unsupported targets.
+
+Results provide searchable process/module/finding tables, capture ranges, method coverage and a field/PTE evidence inspector. Saved cases reopen with checksum/rule verification; source images are not automatically reread. **Open inventory** validates an existing inventory checksum without attaching source evidence or evaluating new rules. **Export JSON** preserves the original engine envelope; **Export report** creates a standalone escaped HTML summary. Existing output files are never overwritten.
+
+Build Windows packages locally:
+
+```text
+npm run desktop:package
+npm run desktop:portable
+```
+
+After building, `npm run test:packaged` verifies the packaged source files and engine against the build inputs, checks Electron fuses, and runs the bundled training pipeline in the packaged application.
+
+The unpacked entry is `dist/win-unpacked/Reid.exe`; the portable artifact is `dist/Reid-0.1.0-windows-x64.exe`. Build-time downloads prepare the Electron runtime and packaging tools; the running app has no downloader or updater. Desktop inputs, IPC, persistence, cancellation and verification contracts are in [desktop/specification.json](desktop/specification.json).
+
+Desktop architecture: sandboxed renderer → narrow context bridge → validated main-process file capabilities and job coordinator → bundled Rust subprocess. The `app://reid` renderer denies remote requests, navigation, new windows and permissions. The Rust subprocess remains the explicitly unisolated development engine; renderer isolation is not a forensic worker sandbox. Case history uses local JSON files, not the proposed transactional case database.
 
 ## Run the synthetic example
 
@@ -154,7 +186,7 @@ Traversal damage and node limits can preserve partial inventories. Read-budget, 
 python scripts/verify.py
 ```
 
-The local runner checks workspace dependency boundaries, formatting, all-target compilation, Clippy with warnings denied, and workspace tests using locked offline dependencies. It records command arguments, exit codes, stdout/stderr hashes, source hashes and source stability under ignored `artifacts/verification/`. It is local evidence, not a signed independent CI attestation.
+The local runner checks workspace dependency boundaries, formatting, all-target compilation, Clippy with warnings denied, and workspace tests using locked offline dependencies. It also checks desktop JavaScript syntax, prepares bundled resources, runs the Node service tests and exercises the actual Electron UI through Playwright. Install npm dependencies first. It records command arguments, exit codes, stdout/stderr hashes, source hashes and source stability under ignored `artifacts/verification/`. Generated desktop resources/fonts are excluded from the source inventory. It is local evidence, not a signed independent CI attestation.
 
 Tests cover sparse reads, retained handles, translation vectors, malformed layouts/containers, traversal failures, independent feature capabilities, exports, rule budgets and CLI reproduction. Native host/target qualification, sustained fuzzing, crash recovery and performance measurements remain release work.
 
@@ -194,6 +226,7 @@ Next: establish a controlled Linux capture, matching debug inputs and independen
 
 ```text
 crates/                  Engine libraries, CLI and component tests
+desktop/                 Electron main/preload, renderer, contracts and desktop tests
 docs/design/             Target architecture, contracts, research, factory and roadmap
 docs/implementation/     Implemented scope, increment records and outstanding work
 scripts/verify.py        Local verification and evidence collection
@@ -202,6 +235,8 @@ AGENTS.md                Repository instructions and implementation boundaries
 Cargo.toml               Workspace, dependencies and lint policy
 Cargo.lock               Locked dependency resolution
 rust-toolchain.toml      Pinned compiler and tools
+package.json             Desktop commands, pinned dependencies and Windows packaging
+package-lock.json        Locked desktop dependency resolution
 artifacts/               Ignored local fixtures, exports and verification logs
 ```
 
