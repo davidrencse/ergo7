@@ -94,3 +94,50 @@ test('keyboard skip navigation preserves the trusted analysis bridge', async () 
   expect(outcome.ok).toBe(true);
   expect(outcome.value.engine).toContain('reid');
 });
+
+test('the workspace uses black monochrome surfaces and controls', async () => {
+  const colors = await page.evaluate(() => {
+    const context = document.createElement('canvas').getContext('2d');
+    return ['body', '.sidebar', '.brand svg', '.button.primary', '.consent strong'].map(selector => {
+      const element = document.querySelector(selector);
+      const style = getComputedStyle(element);
+      context.fillStyle = selector === '.brand svg' || selector === '.consent strong' ? style.color : style.backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+    });
+  });
+  for (const color of colors) expect(Math.max(...color) - Math.min(...color)).toBeLessThanOrEqual(1);
+  expect(Math.max(...colors[0])).toBeLessThanOrEqual(12);
+});
+
+test('compact windows surface development consent and the training action without scrolling', async () => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.getByLabel('Allow unisolated development analysis')).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Run training capture' })).toBeInViewport();
+  await page.getByLabel('Allow unisolated development analysis').check();
+  await page.getByLabel('Allow unisolated development analysis').press('Tab');
+  await expect(page.getByRole('button', { name: 'Run training capture' })).toBeFocused();
+});
+
+test('completed analysis and row inspection move focus to named content', async () => {
+  await page.getByLabel('Allow unisolated development analysis').check();
+  await page.getByRole('button', { name: 'Run training capture' }).click();
+  await expect(page.getByRole('heading', { name: 'Training capture', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Inspect reid-demo' }).click();
+  await expect(page.locator('#inspector').getByRole('heading', { name: 'reid-demo', exact: true })).toBeFocused();
+  await page.getByRole('searchbox', { name: 'Search results' }).fill('no-such-process');
+  await expect(page.locator('#inspector').getByRole('heading', { name: 'Inspect an observation' })).toBeVisible();
+  await expect(page.locator('#inspector').getByRole('heading', { name: 'reid-demo', exact: true })).toHaveCount(0);
+});
+
+test('compact inspection reveals details and returns focus to the selected row', async () => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.getByLabel('Allow unisolated development analysis').check();
+  await page.getByRole('button', { name: 'Run training capture' }).click();
+  await page.getByRole('button', { name: 'Inspect reid-demo' }).click();
+  await expect(page.locator('#inspector').getByRole('heading', { name: 'reid-demo', exact: true })).toBeInViewport();
+  await expect(page.locator('#inspector').getByText('Virtual object address', { exact: true })).toBeInViewport();
+  await page.getByRole('button', { name: 'Back to results', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Inspect reid-demo' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Inspect reid-demo' })).toBeInViewport();
+});

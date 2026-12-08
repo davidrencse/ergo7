@@ -26,6 +26,7 @@
       <div id="error" class="error-banner" role="alert" hidden><span data-icon="alert"></span><p id="error-message"></p><button id="dismiss-error" aria-label="Dismiss error"><span data-icon="close"></span></button></div>
       <section id="setup-view" class="setup-view">
         <div class="page-heading"><div><h1>Evidence workspace</h1><p>Open a capture. Follow every observation back to its evidence.</p></div><button class="button secondary" id="open-inventory"><span data-icon="folder"></span>Open inventory</button></div>
+        <div class="consent"><span data-icon="shield"></span><div><strong>Development analysis</strong><p>The engine is experimental and runs without a protected analysis sandbox. Use approved development evidence. No real OS build is qualified.</p></div><label><input type="checkbox" id="developer-consent">Allow unisolated development analysis</label></div>
         <div class="setup-grid">
           <form id="analysis-form" class="setup-form">
             <h2>New analysis</h2>
@@ -36,16 +37,15 @@
             <div class="file-input"><span class="file-symbol" data-icon="sliders"></span><div><strong>Analysis profile</strong><span id="profile-label">Explicit root, mapping and target identity</span></div><button type="button" class="button small" data-pick="profile" aria-label="Choose profile">Choose file</button></div>
             <fieldset class="features"><legend>Reconstruct</legend><label><input type="checkbox" id="feature-processes" checked>Processes</label><label><input type="checkbox" id="feature-modules" checked>Kernel modules</label></fieldset>
             <details class="advanced"><summary>Resource limits</summary><div class="limits-grid"><label>Read budget (MiB)<input type="number" id="read-budget" value="4096" min="1" max="1048576" required></label><label>Deadline (seconds)<input type="number" id="deadline" value="300" min="1" max="3600" required></label><label>Nodes per list<input type="number" id="node-limit" value="4096" min="1" max="100000" required></label></div><p>Both full source-hash passes use the read budget. Increase it for large captures.</p></details>
-            <div class="consent"><span data-icon="shield"></span><div><strong>Development analysis</strong><p>The engine is experimental and runs without a protected analysis sandbox. Use approved development evidence. No real OS build is qualified.</p><label><input type="checkbox" id="developer-consent">Allow unisolated development analysis</label></div></div>
             <button type="submit" class="button primary start-button" id="start-analysis" disabled><span data-icon="play"></span>Start analysis</button>
             <p class="form-note" id="form-note">Select all three files and allow development analysis to continue.</p>
           </form>
           <aside class="training-panel">
             <div class="training-visual" aria-hidden="true"><svg viewBox="0 0 350 120"><path class="address-line" d="M24 22h302M24 60h302M24 98h302"/><rect x="32" y="14" width="180" height="16" rx="3"/><rect x="244" y="52" width="65" height="16" rx="3"/><rect x="244" y="90" width="65" height="16" rx="3"/><path class="connector" d="M212 22h16v76h16M228 60h16"/></svg><div class="memory-caption"><span>Physical ranges</span><span>Checked translation</span></div></div>
             <h2>Start with a known capture</h2><p>Run the complete pipeline on bundled training data, with independently specified observations and one structural inconsistency.</p>
-            <div class="sample-contents"><div><span data-icon="list"></span><strong>3 process candidates</strong><span>Known task-list records</span></div><div><span data-icon="box"></span><strong>2 kernel modules</strong><span>Legacy Linux layout</span></div><div><span data-icon="flag"></span><strong>1 range overlap</strong><span>A condition for review</span></div></div>
             <button class="button training-button" id="run-demo" disabled><span data-icon="play"></span>Run training capture</button>
             <p class="training-note">Generated evidence, processed by the real Rust engine. Enable development analysis to run.</p>
+            <div class="sample-contents"><div><span data-icon="list"></span><strong>3 process candidates</strong><span>Known task-list records</span></div><div><span data-icon="box"></span><strong>2 kernel modules</strong><span>Legacy Linux layout</span></div><div><span data-icon="flag"></span><strong>1 range overlap</strong><span>A condition for review</span></div></div>
             <div class="support-note"><h3>Current analysis scope</h3><p>Raw and uncompressed LiME v1. Four-level x86-64. Supplied Linux process and legacy module layouts.</p><p>Windows, macOS, network endpoints and automatic symbol discovery remain unavailable.</p></div>
           </aside>
         </div>
@@ -67,7 +67,7 @@
             <div id="pagination" class="pagination"><span id="page-label"></span><div><button class="button small" id="previous-page" aria-label="Previous page"><span data-icon="chevron-left"></span></button><button class="button small" id="next-page" aria-label="Next page"><span data-icon="chevron-right"></span></button></div></div>
             <div id="capture-content" class="capture-content" hidden></div><div id="coverage-content" class="coverage-content" hidden></div>
           </section>
-          <aside id="inspector" class="inspector" aria-label="Evidence inspector"><div class="inspector-header"><span data-icon="brackets"></span><strong>Evidence inspector</strong></div><div id="inspector-content" class="inspector-content"><div class="inspector-empty"><span data-icon="pointer"></span><h2>Inspect an observation</h2><p>Select a row to follow its fields, source locations and page-table decisions.</p></div></div></aside>
+          <aside id="inspector" class="inspector" aria-label="Evidence inspector"><div class="inspector-header"><span data-icon="brackets"></span><strong>Evidence inspector</strong><button id="back-results" class="button small" hidden>Back to results</button></div><div id="inspector-content" class="inspector-content"><div class="inspector-empty"><span data-icon="pointer"></span><h2>Inspect an observation</h2><p>Select a row to follow its fields, source locations and page-table decisions.</p></div></div></aside>
         </div>
       </section>
     </main>
