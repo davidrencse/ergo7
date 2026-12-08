@@ -37,6 +37,18 @@ function icon(name) {
 }
 document.querySelectorAll('[data-icon]').forEach(element => element.append(icon(element.dataset.icon)));
 
+const setupBreakpoint = window.matchMedia('(width < 1050px)');
+function alignSetupOrder() {
+  const grid = $('.setup-grid');
+  const first = setupBreakpoint.matches ? $('.training-panel') : $('#analysis-form');
+  if (grid.firstElementChild === first) return;
+  const focused = document.activeElement;
+  grid.prepend(first);
+  if (focused && focused !== document.body && focused.isConnected) focused.focus({ preventScroll: true });
+}
+setupBreakpoint.addEventListener('change', alignSetupOrder);
+alignSetupOrder();
+
 const state = { files: {}, result: null, tab: 'processes', page: 0, selection: null, busy: false, engine: false, history: [] };
 const verificationNames = { source_and_rules_verified: 'Source bytes and rules verified', saved_checksums_and_rules_verified: 'Saved checksums and rules verified', saved_checksum_verified: 'Saved inventory checksum verified' };
 const ruleNames = { 'REID-MODULE-OVERLAP': 'Module range overlap', 'REID-TRAVERSAL-ISSUE': 'Reported traversal inconsistency' };
@@ -182,6 +194,8 @@ function renderResult(result) {
   renderHistory();
   selectTab('processes');
   show('results');
+  $('#result-title').tabIndex = -1;
+  $('#result-title').focus({ preventScroll: true });
 }
 
 function selectTab(tab) {
@@ -219,6 +233,10 @@ function renderTable() {
   if (sort === 'address') filtered = filtered.toSorted((a, b) => address(a) < address(b) ? -1 : address(a) > address(b) ? 1 : 0);
   state.page = Math.min(state.page, Math.max(0, Math.ceil(filtered.length / 100) - 1));
   const visible = filtered.slice(state.page * 100, state.page * 100 + 100);
+  if (state.selection && !visible.some(record => record.id === state.selection)) {
+    state.selection = null;
+    inspectorEmpty();
+  }
   const headings = state.tab === 'processes' ? ['Process name', 'PID', 'Object address', 'Lifecycle'] : state.tab === 'modules' ? ['Module name', 'Base address', 'Size', 'Extent'] : ['Condition', 'Severity', 'Scope', 'Rule revision'];
   const headRow = node('tr');
   headings.forEach(text => { const heading = node('th', text); heading.scope = 'col'; headRow.append(heading); });
@@ -231,8 +249,18 @@ function renderTable() {
     const name = recordName(record);
     const button = node('button', undefined, 'row-button');
     button.setAttribute('aria-label', `Inspect ${name}`);
+    button.setAttribute('aria-pressed', String(state.selection === record.id));
+    button.setAttribute('aria-controls', 'inspector-content');
+    button.dataset.recordId = record.id;
     button.append(icon(state.tab === 'findings' ? 'flag' : state.tab === 'modules' ? 'box' : 'list'), node('span', name));
-    button.addEventListener('click', () => { state.selection = record.id; renderTable(); inspect(record); });
+    button.addEventListener('click', () => {
+      state.selection = record.id;
+      document.querySelectorAll('#result-body tr').forEach(element => element.classList.remove('selected'));
+      document.querySelectorAll('.row-button').forEach(element => element.setAttribute('aria-pressed', 'false'));
+      row.classList.add('selected');
+      button.setAttribute('aria-pressed', 'true');
+      inspect(record);
+    });
     first.append(button);
     row.append(first);
     const values = state.tab === 'processes' ? [displayField(record.pid), record.object_address, pretty(record.lifecycle)] : state.tab === 'modules' ? [displayField(record.base), record.size?.state === 'known' ? bytes(record.size.value) : displayField(record.size), pretty(record.extent?.state)] : [pretty(record.severity), pretty(record.scope), record.revision];
@@ -254,6 +282,7 @@ function renderTable() {
 }
 
 function inspectorEmpty() {
+  $('#back-results').hidden = true;
   const content = node('div', undefined, 'inspector-empty');
   content.append(icon('pointer'), node('h2', 'Inspect an observation'), node('p', 'Select a row to follow its fields, source locations and page-table decisions.'));
   $('#inspector-content').replaceChildren(content);
@@ -312,6 +341,11 @@ function inspect(record) {
     }
   }
   rawDetails(content, 'Raw observation', record);
+  $('#back-results').hidden = false;
+  const heading = content.querySelector('h2');
+  heading.tabIndex = -1;
+  if (window.matchMedia('(width < 1050px)').matches) $('#inspector').scrollIntoView({ block: 'start' });
+  heading.focus({ preventScroll: true });
 }
 
 function simpleTable(headings, rows) {
@@ -379,7 +413,18 @@ async function exportResult(format) {
 document.querySelectorAll('[data-pick]').forEach(button => button.addEventListener('click', () => choose(button.dataset.pick)));
 $('#developer-consent').addEventListener('change', updateAdmission);
 $('#dismiss-error').addEventListener('click', () => { $('#error').hidden = true; });
-for (const selector of ['#new-analysis', '#workspace-link']) $(selector).addEventListener('click', () => { if (!state.busy) { show('setup'); $('#error').hidden = true; $('#status-text').textContent = 'Ready'; } });
+for (const selector of ['#new-analysis', '#workspace-link']) $(selector).addEventListener('click', () => {
+  if (!state.busy) {
+    show('setup');
+    $('#error').hidden = true;
+    $('#status-text').textContent = 'Ready';
+    if (selector === '#new-analysis') { $('#analysis-form').scrollIntoView({ block: 'start' }); $('#case-name').focus({ preventScroll: true }); }
+  }
+});
+$('#back-results').addEventListener('click', () => {
+  const selected = Array.from(document.querySelectorAll('.row-button')).find(button => button.dataset.recordId === state.selection);
+  if (selected) { selected.scrollIntoView({ block: 'center' }); selected.focus({ preventScroll: true }); }
+});
 $('#run-demo').addEventListener('click', () => run(() => window.reid.runDemo({ developerMode: $('#developer-consent').checked })));
 $('#open-inventory').addEventListener('click', () => run(() => window.reid.openInventory()));
 $('#analysis-form').addEventListener('submit', event => {

@@ -78,7 +78,7 @@ app.on('web-contents-created', (_, contents) => {
 });
 
 async function createWindow() {
-  window = new BrowserWindow({ width: 1460, height: 960, minWidth: 960, minHeight: 660, show: false, backgroundColor: '#101417', title: 'Reid — Memory forensics', autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#101417', symbolColor: '#a7b4bb', height: 44 }, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false } });
+  window = new BrowserWindow({ width: 1460, height: 960, minWidth: 960, minHeight: 660, show: false, backgroundColor: '#080808', title: 'Reid — Memory forensics', autoHideMenuBar: true, titleBarStyle: 'hidden', titleBarOverlay: { color: '#080808', symbolColor: '#b3b3b3', height: 44 }, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, spellcheck: false } });
   window.once('ready-to-show', () => window.show());
   window.on('closed', () => { window = null; workbench.cancel(); });
   await window.loadURL(origin);
