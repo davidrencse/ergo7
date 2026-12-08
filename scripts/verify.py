@@ -20,7 +20,7 @@ def digest(data):
 
 
 def source_inventory():
-    paths = [ROOT / name for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "AGENTS.md", "README.md", ".gitignore", ".npmrc", "package.json", "package-lock.json"]]
+    paths = [ROOT / name for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "AGENTS.md", "README.md", ".gitignore", ".gitattributes", ".npmrc", "package.json", "package-lock.json"]]
     for directory in ["crates", "scripts", "tools", "docs", ".github", "verification"]:
         paths.extend(p for p in (ROOT / directory).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
     paths.extend(p for p in (ROOT / "desktop").rglob("*") if p.is_file() and "resources" not in p.relative_to(ROOT / "desktop").parts and "fonts" not in p.relative_to(ROOT / "desktop").parts)
