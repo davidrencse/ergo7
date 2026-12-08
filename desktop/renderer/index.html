@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Reid — Memory forensics</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <header class="titlebar">
+    <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 4h8v8H4zM16 4h8v8h-8zM4 16h8v8H4z"/><path d="m17 17 7 7m0-7-7 7"/></svg><span>Reid</span><span class="brand-description">Memory forensics</span></div>
+    <span class="local-label"><span class="status-dot"></span>Local workspace</span>
+  </header>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <button class="new-button" id="new-analysis"><span data-icon="plus"></span>New analysis</button>
+      <button class="workspace-link" id="workspace-link"><span data-icon="layers"></span>Evidence workspace</button>
+      <div class="history-heading">Saved cases<span id="history-count">0</span></div>
+      <div id="history-list" class="history-list"><p class="rail-empty">Completed analyses will appear here.</p></div>
+      <div class="rail-bottom"><span data-icon="cpu"></span><div><strong id="engine-version">Connecting to engine</strong><span id="engine-state">Checking local executable</span></div></div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div id="error" class="error-banner" role="alert" hidden><span data-icon="alert"></span><p id="error-message"></p><button id="dismiss-error" aria-label="Dismiss error"><span data-icon="close"></span></button></div>
+      <section id="setup-view" class="setup-view">
+        <div class="page-heading"><div><h1>Evidence workspace</h1><p>Open a capture. Follow every observation back to its evidence.</p></div><button class="button secondary" id="open-inventory"><span data-icon="folder"></span>Open inventory</button></div>
+        <div class="setup-grid">
+          <form id="analysis-form" class="setup-form">
+            <h2>New analysis</h2>
+            <p class="section-description">Choose an image and its matching interpretation inputs.</p>
+            <label for="case-name">Case name</label><input id="case-name" name="name" placeholder="Use the capture filename" maxlength="120" autocomplete="off">
+            <div class="file-input"><span class="file-symbol" data-icon="drive"></span><div><strong>Memory image</strong><span id="image-label">Raw image or LiME v1 container</span></div><button type="button" class="button small" data-pick="image" aria-label="Choose memory image">Choose file</button></div>
+            <div class="file-input"><span class="file-symbol" data-icon="brackets"></span><div><strong>Matching symbols</strong><span id="symbols-label">Linux ISF 6.2.0 layout bundle</span></div><button type="button" class="button small" data-pick="symbols" aria-label="Choose symbols">Choose file</button></div>
+            <div class="file-input"><span class="file-symbol" data-icon="sliders"></span><div><strong>Analysis profile</strong><span id="profile-label">Explicit root, mapping and target identity</span></div><button type="button" class="button small" data-pick="profile" aria-label="Choose profile">Choose file</button></div>
+            <fieldset class="features"><legend>Reconstruct</legend><label><input type="checkbox" id="feature-processes" checked>Processes</label><label><input type="checkbox" id="feature-modules" checked>Kernel modules</label></fieldset>
+            <details class="advanced"><summary>Resource limits</summary><div class="limits-grid"><label>Read budget (MiB)<input type="number" id="read-budget" value="4096" min="1" max="1048576" required></label><label>Deadline (seconds)<input type="number" id="deadline" value="300" min="1" max="3600" required></label><label>Nodes per list<input type="number" id="node-limit" value="4096" min="1" max="100000" required></label></div><p>Both full source-hash passes use the read budget. Increase it for large captures.</p></details>
+            <div class="consent"><span data-icon="shield"></span><div><strong>Development analysis</strong><p>The engine is experimental and runs without a protected analysis sandbox. Use approved development evidence. No real OS build is qualified.</p><label><input type="checkbox" id="developer-consent">Allow unisolated development analysis</label></div></div>
+            <button type="submit" class="button primary start-button" id="start-analysis" disabled><span data-icon="play"></span>Start analysis</button>
+            <p class="form-note" id="form-note">Select all three files and allow development analysis to continue.</p>
+          </form>
+          <aside class="training-panel">
+            <div class="training-visual" aria-hidden="true"><svg viewBox="0 0 350 120"><path class="address-line" d="M24 22h302M24 60h302M24 98h302"/><rect x="32" y="14" width="180" height="16" rx="3"/><rect x="244" y="52" width="65" height="16" rx="3"/><rect x="244" y="90" width="65" height="16" rx="3"/><path class="connector" d="M212 22h16v76h16M228 60h16"/></svg><div class="memory-caption"><span>Physical ranges</span><span>Checked translation</span></div></div>
+            <h2>Start with a known capture</h2><p>Run the complete pipeline on bundled training data, with independently specified observations and one structural inconsistency.</p>
+            <div class="sample-contents"><div><span data-icon="list"></span><strong>3 process candidates</strong><span>Known task-list records</span></div><div><span data-icon="box"></span><strong>2 kernel modules</strong><span>Legacy Linux layout</span></div><div><span data-icon="flag"></span><strong>1 range overlap</strong><span>A condition for review</span></div></div>
+            <button class="button training-button" id="run-demo" disabled><span data-icon="play"></span>Run training capture</button>
+            <p class="training-note">Generated evidence, processed by the real Rust engine. Enable development analysis to run.</p>
+            <div class="support-note"><h3>Current analysis scope</h3><p>Raw and uncompressed LiME v1. Four-level x86-64. Supplied Linux process and legacy module layouts.</p><p>Windows, macOS, network endpoints and automatic symbol discovery remain unavailable.</p></div>
+          </aside>
+        </div>
+      </section>
+      <section id="running-view" class="running-view" hidden>
+        <div class="page-heading"><div><h1>Analyzing evidence</h1><p>The source remains read-only. Results are published after verification.</p></div><button class="button secondary" id="cancel-job">Cancel analysis</button></div>
+        <div class="run-content"><div class="activity-symbol" data-icon="cpu"></div><h2 id="phase-title">Preparing analysis</h2><p id="phase-message">Admitting selected evidence and validating the analysis request.</p><ol id="phase-list"><li data-phase="analyzing">Reconstruct inventories</li><li data-phase="verifying">Verify source evidence</li><li data-phase="detecting">Evaluate structural rules</li><li data-phase="reproducing">Reproduce findings</li><li data-phase="saving">Save local case</li></ol><p class="quiet">Progress shows completed stages, not an estimated percentage.</p></div>
+      </section>
+      <section id="results-view" class="results-view" hidden>
+        <div class="page-heading result-heading"><div><div class="title-with-badge"><h1 id="result-title">Analysis</h1><span id="coverage-badge" class="badge"></span></div><p id="result-subtitle"></p></div><div class="export-actions"><button class="button secondary" id="export-inventory"><span data-icon="download"></span>Export JSON</button><button class="button secondary" id="export-report"><span data-icon="document"></span>Export report</button></div></div>
+        <div class="result-summary"><span><span data-icon="shield"></span><strong id="verification-label"></strong></span><span id="result-method"></span><span id="sample-badge" class="badge" hidden>Training data</span></div>
+        <nav class="result-tabs" aria-label="Result categories"><button data-tab="processes" aria-label="Processes" aria-pressed="true">Processes<span id="process-count" aria-hidden="true">0</span></button><button data-tab="modules" aria-label="Modules" aria-pressed="false">Modules<span id="module-count" aria-hidden="true">0</span></button><button data-tab="findings" aria-label="Findings" aria-pressed="false">Findings<span id="finding-count" aria-hidden="true">0</span></button><button data-tab="capture" aria-pressed="false">Capture</button><button data-tab="coverage" aria-pressed="false">Coverage</button><button class="unavailable-tab" disabled title="Network extraction is not implemented">Network<span>Unavailable</span></button></nav>
+        <div class="result-layout">
+          <section class="result-content">
+            <div class="table-toolbar" id="table-toolbar"><label class="search"><span data-icon="search"></span><input id="search-results" aria-label="Search results" placeholder="Search names, IDs or addresses" type="search"></label><select id="sort-results" aria-label="Sort results"><option value="natural">Original order</option><option value="name">Name</option><option value="address">Address</option></select></div>
+            <p id="scope-note" class="scope-note"></p>
+            <div id="table-container" class="table-container"><table class="results-table"><thead id="result-head"></thead><tbody id="result-body"></tbody></table></div>
+            <div id="empty-results" class="empty-results" hidden><span data-icon="search"></span><h2 id="empty-title">No matching observations</h2><p id="empty-description">Try a different search term.</p></div>
+            <div id="pagination" class="pagination"><span id="page-label"></span><div><button class="button small" id="previous-page" aria-label="Previous page"><span data-icon="chevron-left"></span></button><button class="button small" id="next-page" aria-label="Next page"><span data-icon="chevron-right"></span></button></div></div>
+            <div id="capture-content" class="capture-content" hidden></div><div id="coverage-content" class="coverage-content" hidden></div>
+          </section>
+          <aside id="inspector" class="inspector" aria-label="Evidence inspector"><div class="inspector-header"><span data-icon="brackets"></span><strong>Evidence inspector</strong></div><div id="inspector-content" class="inspector-content"><div class="inspector-empty"><span data-icon="pointer"></span><h2>Inspect an observation</h2><p>Select a row to follow its fields, source locations and page-table decisions.</p></div></div></aside>
+        </div>
+      </section>
+    </main>
+  </div>
+  <footer class="statusbar"><span><span class="status-dot"></span><span id="status-text">Ready</span></span><span>Experimental engine<span class="footer-separator">/</span>No real OS target qualified</span><span>Evidence stays local</span></footer>
+  <div id="notification" role="status" class="notification" aria-live="polite"></div>
+</body>
+</html>
