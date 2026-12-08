@@ -1,0 +1,23 @@
+[workspace]
+members = ["crates/reid-model", "crates/reid-memory", "crates/reid-translate", "crates/reid-symbols", "crates/reid-core", "crates/reid-os", "crates/reid-case", "crates/reid-detect", "crates/reid-cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+tempfile = "3.0"
+clap = { version = "4.6", features = ["derive"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"

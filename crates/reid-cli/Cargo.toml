@@ -1,0 +1,27 @@
+[package]
+name = "reid-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "reid"
+path = "src/main.rs"
+
+[dependencies]
+reid-model = { path = "../reid-model" }
+reid-core = { path = "../reid-core" }
+reid-os = { path = "../reid-os" }
+reid-case = { path = "../reid-case" }
+reid-detect = { path = "../reid-detect" }
+serde_json.workspace = true
+clap.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+reid-memory = { path = "../reid-memory" }
+reid-translate = { path = "../reid-translate" }
+
+[lints]
+workspace = true
