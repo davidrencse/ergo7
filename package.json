@@ -1,0 +1,50 @@
+{
+  "name": "reid-desktop",
+  "version": "0.1.0",
+  "description": "Evidence-aware memory forensics workbench",
+  "private": true,
+  "author": "David Ren",
+  "main": "desktop/main.cjs",
+  "engines": { "node": ">=22.23.0" },
+  "scripts": {
+    "start": "node desktop/build.mjs --prepare && electron .",
+    "desktop:prepare": "node desktop/build.mjs --prepare",
+    "desktop:package": "node desktop/build.mjs --release && electron-builder --win dir",
+    "desktop:portable": "node desktop/build.mjs --release && electron-builder --win portable",
+    "test": "node --test desktop/tests/service.test.cjs",
+    "test:desktop": "playwright test --config desktop/playwright.config.cjs",
+    "test:packaged": "node desktop/tests/packaged-smoke.cjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "@electron/fuses": "1.8.0",
+    "@fontsource/manrope": "5.3.2",
+    "@playwright/test": "1.65.2",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "overrides": {
+    "@electron/asar": "4.3.4",
+    "minimatch@>=7": "11.0.11",
+    "tar": "8.1.5"
+  },
+  "build": {
+    "appId": "org.reid.workbench",
+    "productName": "Reid",
+    "asar": true,
+    "npmRebuild": false,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "directories": { "output": "dist" },
+    "files": ["desktop/main.cjs", "desktop/preload.cjs", "desktop/service.cjs", "desktop/renderer/**/*", "package.json"],
+    "extraResources": [{ "from": "desktop/resources", "to": "reid" }],
+    "win": { "target": ["portable"], "signAndEditExecutable": false },
+    "portable": { "artifactName": "Reid-${version}-windows-${arch}.exe" }
+  }
+}
