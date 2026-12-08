@@ -3,7 +3,7 @@
   "product": "Reid",
   "surface": "single-window desktop analyst workbench",
   "scope": "A functional UI over the existing experimental engine, not new OS qualification",
-  "user_confirmed": { "appearance": "dark analyst workspace", "application": "Electron or equivalent desktop UI" },
+  "user_confirmed": { "appearance": "black monochrome, sleek analyst workspace", "application": "Electron or equivalent desktop UI" },
   "architecture": {
     "renderer": "Local HTML/CSS/JavaScript; no Node, direct filesystem, process access or external content",
     "preload": "Specific contextBridge operations; no generic IPC forwarding",
@@ -17,9 +17,9 @@
   "design": {
     "mode": "operate",
     "layout": "Persistent case/navigation rail, evidence setup, central result table and right-hand provenance inspector",
-    "palette": { "canvas": "#101417", "surface": "#171d21", "raised": "#20282d", "text": "#e9eeee", "muted": "#a7b4bb", "accent": "#99dfb3", "warning": "#efbc75" },
+    "palette": { "canvas": "#080808", "surface": "#121212", "raised": "#1b1b1b", "text": "#ececec", "muted": "#a4a4a4", "accent": "#f8f8f8", "warning": "#cecece" },
     "type": "Locally packaged Manrope for UI; monospace only for addresses, digests and raw records",
-    "principles": ["Real results over decorative metrics", "Coverage is visible beside observations", "One primary action per state", "No invented progress percentage", "Keyboard-accessible controls and bounded table rendering"],
+    "principles": ["Real results over decorative metrics", "Coverage is visible beside observations", "One primary action per state", "No invented progress percentage", "Keyboard-accessible controls and bounded table rendering", "Consent and training entry remain visible at compact desktop sizes", "Focus follows completed actions and inspection; compact details provide a return action", "State is conveyed with text and icons rather than hue"],
     "alternatives_considered": ["Capture-led workspace", "Process explorer", "Evidence notebook", "Query console", "Rule triage board", "Timeline review", "Guided analysis wizard"],
     "selected": "Capture-led workspace with guided setup and a persistent provenance inspector",
     "new_markdown": false,
@@ -34,5 +34,17 @@
     { "id": "DESK-06", "purpose": "Contain renderer privileges", "contract": "Sandboxed isolated renderer, app origin, strict CSP, deny permissions/navigation/network and validate every IPC sender", "acceptance": ["Renderer cannot access require/process", "Remote requests and new windows reject", "Arbitrary IPC/file paths cannot invoke the engine", "Cancellation and output caps have regression tests"] }
   ],
   "verification": ["Node service behavior and adversarial tests", "Electron Playwright end-to-end tests", "Rust local verification gate", "Packaged executable smoke test", "Batched desktop and compact screenshots"],
+  "usability_assessment": {
+    "method": "Agent task-based walkthrough of the real Electron application and synthetic Rust pipeline; not human participant research",
+    "tasks": ["Training capture", "Selected evidence", "Field/PTE provenance", "Search and sort recovery", "Findings and coverage", "Export and reopen", "Keyboard navigation", "Compact desktop operation"],
+    "resolved_findings": [
+      { "id": "UX-01", "issue": "Consent and training action below compact viewport", "resolution": "Shared consent above the workspace and compact training-first layout" },
+      { "id": "UX-02", "issue": "Completed actions dropped keyboard focus", "resolution": "Named result/inspector focus targets and stable row controls" },
+      { "id": "UX-03", "issue": "Stacked inspector was not revealed", "resolution": "Reveal compact details and provide Back to results with restored row focus" },
+      { "id": "UX-04", "issue": "Empty searches retained stale selected details", "resolution": "Clear inspector selection when the selected record leaves visible results" },
+      { "id": "UX-05", "issue": "Compact visual and Tab order differed", "resolution": "Align DOM order at the layout breakpoint while preserving focused controls" }
+    ],
+    "regressions": "desktop/tests/workbench.e2e.cjs"
+  },
   "limitations": ["Rust analysis worker is not a qualified sandbox", "Real OS support remains unqualified", "Endpoint extraction and automatic symbol/root discovery are absent", "Desktop history is not the proposed transactional forensic case store", "Unsigned Windows packages are development artifacts"]
 }

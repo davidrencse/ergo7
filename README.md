@@ -24,7 +24,7 @@ The repository is hosted as [`davidrencse/ergo7`](https://github.com/davidrencse
 | Results | Immutable JSON envelopes, source-byte checks and findings replay | Transactional cases, durable recovery and schema migrations |
 | Cross-OS support | No qualified real OS builds | Exact Linux, Windows and macOS support tuples |
 | Execution security | Explicit developer mode; checked inputs and bounded work | Protected sources, restricted worker, enforced network/resource limits |
-| Desktop workspace | Dark Electron UI, native input dialogs, searchable tables, provenance inspector, saved cases and exports | Qualified native host packages and broader engine capabilities |
+| Desktop workspace | Black monochrome Electron UI, native input dialogs, searchable tables, provenance inspector, saved cases and exports | Qualified native host packages and broader engine capabilities |
 
 Acquisition, live response, credential extraction and universal malware classification remain outside the initial product scope. Missing pages and unsupported methods must remain distinguishable from absent artifacts. The desktop workbench is an owner-authorized extension to the original CLI-first design; it does not qualify additional OS targets.
 
@@ -45,6 +45,8 @@ npm start
 In **Evidence workspace**, allow unisolated development analysis and choose **Run training capture** to execute the real pipeline. To analyze a selected image, choose its memory file, matching Linux ISF symbols and explicit profile, then select the requested features and start analysis. The profile/root/layout requirements are the same as the CLI; the UI does not infer unsupported targets.
 
 Results provide searchable process/module/finding tables, capture ranges, method coverage and a field/PTE evidence inspector. Saved cases reopen with checksum/rule verification; source images are not automatically reread. **Open inventory** validates an existing inventory checksum without attaching source evidence or evaluating new rules. **Export JSON** preserves the original engine envelope; **Export report** creates a standalone escaped HTML summary. Existing output files are never overwritten.
+
+The monochrome workspace conveys state through labels and icons. Compact layouts keep consent and the training action visible; inspection reveals the selected details and provides **Back to results**. Keyboard focus follows completed analysis and row inspection. These flows have automated Electron regressions and an agent task-based usability walkthrough; no human-study results are claimed.
 
 Build Windows packages locally:
 
