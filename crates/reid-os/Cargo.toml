@@ -1,0 +1,20 @@
+[package]
+name = "reid-os"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+reid-core = { path = "../reid-core" }
+reid-model = { path = "../reid-model" }
+reid-symbols = { path = "../reid-symbols" }
+serde_json.workspace = true
+
+[dev-dependencies]
+reid-memory = { path = "../reid-memory" }
+tempfile.workspace = true
+reid-translate = { path = "../reid-translate" }
+
+[lints]
+workspace = true
