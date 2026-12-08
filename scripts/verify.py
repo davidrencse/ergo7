@@ -20,9 +20,10 @@ def digest(data):
 
 
 def source_inventory():
-    paths = [ROOT / name for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "AGENTS.md", "README.md", ".gitignore"]]
+    paths = [ROOT / name for name in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "AGENTS.md", "README.md", ".gitignore", ".npmrc", "package.json", "package-lock.json"]]
     for directory in ["crates", "scripts", "tools", "docs", ".github", "verification"]:
         paths.extend(p for p in (ROOT / directory).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    paths.extend(p for p in (ROOT / "desktop").rglob("*") if p.is_file() and "resources" not in p.relative_to(ROOT / "desktop").parts and "fonts" not in p.relative_to(ROOT / "desktop").parts)
     return {str(p.relative_to(ROOT)).replace("\\", "/"): digest(p.read_bytes()) for p in sorted(paths) if p.is_file()}
 
 
@@ -62,6 +63,13 @@ def verify(output_root):
         ["cargo", "check", "--workspace", "--all-targets", "--locked", "--offline"],
         ["cargo", "clippy", "--workspace", "--all-targets", "--locked", "--offline", "--", "-D", "warnings"],
         ["cargo", "test", "--workspace", "--locked", "--offline"],
+        ["node", "--check", "desktop/main.cjs"],
+        ["node", "--check", "desktop/preload.cjs"],
+        ["node", "--check", "desktop/service.cjs"],
+        ["node", "--check", "desktop/renderer/app.js"],
+        ["node", "desktop/build.mjs", "--prepare"],
+        ["node", "--test", "desktop/tests/service.test.cjs"],
+        ["node", "node_modules/@playwright/test/cli.js", "test", "--config", "desktop/playwright.config.cjs"],
     ]
     passed = True
     for index, command in enumerate(commands):
