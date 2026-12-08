@@ -4,8 +4,6 @@
 
 Reid is a local memory-forensics workbench and Rust engine under development. Its Electron desktop application selects evidence, runs the analysis pipeline, explores process/module observations and provenance, reproduces structural findings, and exports verified inventories and HTML reports. The current engine reconstructs Linux-shaped development fixtures and supplied layouts from raw/LiME images.
 
-The repository is hosted as [`davidrencse/ergo7`](https://github.com/davidrencse/ergo7); the product is named **Reid** and the executable is `reid`. The engine analyzes existing evidence without acquisition drivers or a hosted service.
-
 **Design revision:** 0.1, 2026-12-07. **Implementation status:** experimental foundation, not a completed engine; no qualified real OS builds. Windows/macOS reconstruction, user-space modules, network endpoints, broad memory-anomaly detection, SQLite/checkpointing and production isolation remain unfinished. See [overall completion status](docs/implementation/status.md) and the [current structural-findings increment](docs/implementation/m4-structural-findings.md).
 
 ## Product and feature map
